@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>成语闯关 · 城堡冒险</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ==================== 主界面 ==================== -->
+<div id="home-screen">
+  <main class="max-w-4xl mx-auto px-4 py-8">
+
+    <!-- 标题区 -->
+    <div class="text-center mb-8">
+      <div class="text-7xl mb-3">🏰</div>
+      <h1 class="text-3xl md:text-4xl mb-2" style="color:var(--gold); text-shadow:3px 3px 0 #0b0620;">
+        成语闯关 · 城堡大冒险
+      </h1>
+      <p class="text-sm md:text-base" style="color:#c9b8ff;">
+        闯过一扇扇石门，做守卫的成语谜题，成为<span style="color:var(--gold);">成语小勇士</span>
+      </p>
+    </div>
+
+    <!-- 玩法说明模块 -->
+    <section class="pixel-box rounded-xl p-6 mb-6">
+      <h2 class="text-xl mb-4 flex items-center gap-2" style="color:var(--gold);">📖 怎么玩</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm" style="color:#e7ddff;">
+        <div class="flex items-start gap-3">
+          <span class="text-2xl">🗿</span>
+          <p>石门守卫会出成语题：<b>看解释</b>、<b>补全</b>、<b>近义词</b>、<b>反义词</b>四种玩法，在对话框输入正确成语。</p>
+        </div>
+        <div class="flex items-start gap-3">
+          <span class="text-2xl">🎆</span>
+          <p>答对，石门轰然开启、烟花绽放，前进一关并获得<span style="color:var(--gold);">金币</span>。</p>
+        </div>
+        <div class="flex items-start gap-3">
+          <span class="text-2xl">❤️</span>
+          <p>答错，损失一颗<span style="color:#ff6b6b;">生命</span>。生命耗尽游戏结束，闯过全部石门即通关。</p>
+        </div>
+        <div class="flex items-start gap-3">
+          <span class="text-2xl">💡</span>
+          <p>卡住了可以花金币买<b>提示</b>，但本关金币奖励会减半。连续答对有<span style="color:#ff7a45;">连击</span>加成。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 难度选择模块 -->
+    <section class="pixel-box rounded-xl p-6 mb-6">
+      <h2 class="text-xl mb-4 flex items-center gap-2" style="color:var(--gold);">🎯 选择难度</h2>
+      <div id="diff-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+    </section>
+
+    <!-- 开始按钮 -->
+    <div class="text-center flex flex-col items-center gap-3">
+      <div class="flex gap-3 justify-center flex-wrap">
+        <button id="btn-start" class="btn rounded-lg px-10 py-4 text-xl">⚔️ 开始冒险</button>
+        <button id="btn-wrongbook" class="btn ghost rounded-lg px-6 py-4 text-xl">📕 复习错题<span id="wrongbook-count" class="ml-1 text-sm" style="color:#ff9db0;"></span></button>
+        <button id="btn-leaderboard" class="btn ghost rounded-lg px-6 py-4 text-xl">🏆 排行榜</button>
+      </div>
+      <p class="text-xs" style="color:#6b5f95;">适合中小学 · 键盘回车可提交答案 · 无尽模式通关可上榜</p>
+    </div>
+  </main>
+</div>
+
+<!-- ==================== 游戏界面 ==================== -->
+<div id="game-screen" style="display:none;">
+  <!-- 顶栏 -->
+  <header class="max-w-5xl mx-auto px-4 pt-5 pb-2 flex items-center justify-between">
+    <h1 class="text-xl md:text-2xl" style="color:var(--gold); text-shadow:2px 2px 0 #0b0620;">
+      🏰 成语闯关
+    </h1>
+    <div class="flex items-center gap-3 text-sm">
+      <span id="stage-dots" class="flex gap-1.5"></span>
+      <button id="btn-sound" class="btn ghost rounded px-3 py-1.5 text-xs" title="开关音效" aria-label="开关音效">🔊 音效</button>
+      <button id="btn-home" class="btn ghost rounded px-3 py-1.5 text-xs">🏠 主页</button>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pb-10">
+    <div class="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-4">
+
+      <!-- 左侧状态栏 -->
+      <aside class="pixel-box rounded-lg p-4 flex md:flex-col gap-4 justify-between">
+        <div>
+          <p class="text-xs mb-2" style="color:#c9b8ff;">生命值</p>
+          <div id="hearts" class="flex gap-1 flex-wrap"></div>
+        </div>
+
+        <div>
+          <p class="text-xs mb-2" style="color:#c9b8ff;">金币</p>
+          <div class="flex items-center gap-2">
+            <span class="text-3xl coin-spin">🪙</span>
+            <span id="coins" class="pixel-font text-xl" style="color:var(--gold);">0</span>
+          </div>
+        </div>
+
+        <div>
+          <p class="text-xs mb-2" style="color:#c9b8ff;">连击</p>
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">🔥</span>
+            <span id="combo" class="pixel-font text-lg" style="color:#ff7a45;">0</span>
+          </div>
+        </div>
+
+        <div class="md:mt-auto">
+          <button id="btn-hint" class="btn w-full rounded px-3 py-2 text-sm">
+            💡 提示 (-5🪙)
+          </button>
+        </div>
+      </aside>
+
+      <!-- 右侧游戏区 -->
+      <section class="pixel-box rounded-lg overflow-hidden relative" id="stage-wrap">
+        <!-- Canvas 场景 -->
+        <div class="relative" style="aspect-ratio: 16/9; background:#0b0620;">
+          <canvas id="game-canvas" width="640" height="360"></canvas>
+
+          <!-- 关卡 & Boss 标签 -->
+          <div class="absolute top-3 left-3 hint-chip rounded px-3 py-1 text-xs">
+            第 <span id="level-num">1</span> 关 / 共 <span id="level-total">8</span> 关
+          </div>
+          <div class="absolute top-3 right-3 hint-chip rounded px-3 py-1 text-xs">
+            👹 石门守卫
+          </div>
+
+          <!-- 敌人头顶名牌（DOM 浮层，文字清晰不受 Canvas 像素化影响）-->
+          <div id="nameplate" class="nameplate" style="display:none;"></div>
+
+          <!-- 浮动奖励 -->
+          <div id="float-layer" class="absolute inset-0 pointer-events-none flex items-center justify-center"></div>
+        </div>
+
+        <!-- 对话框 -->
+        <div class="p-4 bg-[#120a28] border-t-4 border-[#0b0620]">
+          <div class="flex items-start gap-3">
+            <div class="text-3xl">🗿</div>
+            <div class="flex-1">
+              <p class="text-xs mb-1" style="color:#8b7fb8;">石门守卫说：</p>
+              <p id="dialog" class="text-base md:text-lg leading-relaxed min-h-[3.2rem]" style="color:#f0e9ff;"></p>
+            </div>
+          </div>
+
+          <!-- 答题区 -->
+          <div id="answer-zone" class="mt-3 flex flex-col sm:flex-row gap-2 items-stretch">
+            <input id="answer" type="text" maxlength="8" autocomplete="off"
+              class="answer-input flex-1 rounded px-4 py-3 text-lg text-center"
+              placeholder="在此输入成语…" />
+            <button id="btn-mic" class="btn ghost rounded px-4 py-3 text-lg" title="不会打字？点一下，直接说出成语" aria-label="语音输入，点一下说出成语" data-tip="不会打字？点我说">🎤&nbsp;说话</button>
+            <button id="btn-submit" class="btn rounded px-6 py-3 text-lg">开门 →</button>
+          </div>
+
+          <p id="feedback" class="mt-2 text-sm min-h-[1.5rem] leading-relaxed"></p>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- 返回主页二次确认弹层 -->
+<div id="overlay-confirm" class="overlay" style="display:none;">
+  <div class="pixel-box rounded-xl p-8 max-w-sm mx-4 text-center pop-in">
+    <div class="text-5xl mb-3">🚪</div>
+    <h2 class="text-xl mb-2" style="color:var(--gold);">返回主页？</h2>
+    <p class="text-sm leading-relaxed mb-5" style="color:#c9b8ff;">
+      当前闯关进度不会保存，确定要离开这局吗？
+    </p>
+    <div class="flex gap-3 justify-center">
+      <button id="btn-confirm-home" class="btn rounded-lg px-6 py-3 text-base">🏠 返回主页</button>
+      <button id="btn-cancel-home" class="btn ghost rounded-lg px-6 py-3 text-base">继续闯关</button>
+    </div>
+  </div>
+</div>
+
+<!-- 成语讲解卡（答对/答错后弹出，学一学这个成语） -->
+<div id="overlay-learn" class="overlay" style="display:none;">
+  <div class="pixel-box rounded-xl p-6 md:p-8 max-w-md w-full mx-4 pop-in text-center">
+    <div id="learn-emoji" class="text-5xl mb-2">✅</div>
+    <p id="learn-tag" class="text-xs mb-1" style="color:#8b7fb8;"></p>
+    <h2 id="learn-idiom" class="text-3xl mb-3 pixel-font" style="color:var(--gold); letter-spacing:.1em;"></h2>
+    <div class="text-left text-sm leading-relaxed rounded-lg p-4 mb-4" style="background:#1a1036; color:#e7ddff;">
+      <p class="mb-2"><span style="color:#6ee7ff;">📖 意思：</span><span id="learn-def"></span></p>
+      <p id="learn-eg-row" class="mb-0" style="display:none;"><span style="color:#a3ff5a;">✏️ 例句：</span><span id="learn-eg"></span></p>
+    </div>
+    <button id="btn-learn-next" class="btn rounded-lg px-8 py-3 text-lg">继续 →</button>
+  </div>
+</div>
+
+<!-- 结束弹层 -->
+<div id="overlay-end" class="overlay" style="display:none;">
+  <div class="pixel-box rounded-xl p-8 max-w-md mx-4 text-center pop-in">
+    <div id="end-emoji" class="text-6xl mb-3">🎉</div>
+    <h2 id="end-title" class="text-2xl mb-2" style="color:var(--gold);"></h2>
+    <p id="end-text" class="text-sm leading-relaxed mb-4" style="color:#c9b8ff;"></p>
+    <div class="flex justify-center gap-6 mb-5 text-lg">
+      <span>🪙 <span id="end-coins" style="color:var(--gold);">0</span></span>
+      <span>✅ <span id="end-correct" style="color:#6ee7ff;">0</span> <span id="end-correct-unit">关</span></span>
+    </div>
+    <div class="flex gap-3 justify-center">
+      <button id="btn-restart" class="btn rounded-lg px-6 py-3 text-lg">🔁 再玩一次</button>
+      <button id="btn-home-end" class="btn ghost rounded-lg px-6 py-3 text-lg">🏠 主页</button>
+    </div>
+  </div>
+</div>
+
+<!-- 无尽模式：开始前输入姓名（用于排行榜） -->
+<div id="overlay-name" class="overlay" style="display:none;">
+  <div class="pixel-box rounded-xl p-8 max-w-sm mx-4 text-center pop-in">
+    <div class="text-5xl mb-3">♾️</div>
+    <h2 class="text-xl mb-2" style="color:#c084fc;">挑战无尽模式</h2>
+    <p class="text-sm leading-relaxed mb-4" style="color:#c9b8ff;">
+      输入你的名字，通关记录会留在<span style="color:var(--gold);">排行榜</span>上，一起冲榜吧！
+    </p>
+    <input id="player-name" type="text" maxlength="10" autocomplete="off"
+      class="answer-input w-full rounded px-4 py-3 text-lg text-center mb-4"
+      placeholder="输入你的名字…" />
+    <div class="flex gap-3 justify-center">
+      <button id="btn-name-go" class="btn rounded-lg px-6 py-3 text-base">⚔️ 开始挑战</button>
+      <button id="btn-name-cancel" class="btn ghost rounded-lg px-6 py-3 text-base">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- 排行榜弹层 -->
+<div id="overlay-rank" class="overlay" style="display:none;">
+  <div class="pixel-box rounded-xl p-6 md:p-8 max-w-md w-full mx-4 pop-in">
+    <div class="text-center mb-4">
+      <div class="text-5xl mb-2">🏆</div>
+      <h2 class="text-2xl" style="color:var(--gold);">无尽模式排行榜</h2>
+      <p class="text-xs mt-1" style="color:#8b7fb8;">按通关数排名 · 仅记录无尽模式成绩</p>
+    </div>
+    <div id="rank-list" class="flex flex-col gap-2 mb-5 max-h-72 overflow-y-auto"></div>
+    <div class="flex gap-3 justify-center">
+      <button id="btn-rank-close" class="btn rounded-lg px-6 py-3 text-base">返回</button>
+      <button id="btn-rank-clear" class="btn ghost rounded-lg px-4 py-3 text-sm">清空记录</button>
+    </div>
+  </div>
+</div>
+
+<!-- 错题本弹层 -->
+<div id="overlay-wrong" class="overlay" style="display:none;">
+  <div class="pixel-box rounded-xl p-6 md:p-8 max-w-lg w-full mx-4 pop-in">
+    <div class="text-center mb-4">
+      <div class="text-5xl mb-2">📕</div>
+      <h2 class="text-2xl" style="color:#ff9db0;">错题本</h2>
+      <p class="text-xs mt-1" style="color:#8b7fb8;">答错过的成语都收在这里 · 多读多记就会啦</p>
+    </div>
+    <div id="wrong-list" class="flex flex-col gap-2 mb-5 max-h-80 overflow-y-auto"></div>
+    <div class="flex gap-3 justify-center">
+      <button id="btn-wrong-close" class="btn rounded-lg px-6 py-3 text-base">返回</button>
+      <button id="btn-wrong-clear" class="btn ghost rounded-lg px-4 py-3 text-sm">清空错题</button>
+    </div>
+  </div>
+</div>
+
+<script src="puzzles.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
